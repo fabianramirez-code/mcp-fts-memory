@@ -1,4 +1,4 @@
-# Engram Lite — ftsmem
+# ftsmem — memoria local MCP con SQLite FTS5
 
 Memoria local para agentes mediante SQLite FTS5 y un servidor MCP por stdio. Diseñado para entornos corporativos que restringen instalaciones externas: solo requiere la biblioteca estándar de Python, sin dependencias, servicios externos ni sincronización.
 
@@ -95,6 +95,6 @@ Pegue lo siguiente en `AGENTS.md` o `CLAUDE.md`:
 
 La base predeterminada está en `~/.ftsmem/ftsmem.db`; `FTSMEM_DATA_DIR` cambia el directorio, `--db` la ruta de la base. Para respaldo portable: `python -m ftsmem export backup.json`; para restaurar: `python -m ftsmem import backup.json`. Cierre los procesos que escriben antes de copiar el archivo SQLite directamente (SQLite puede usar archivos WAL).
 
-Puede coexistir con Engram: `fts_` frente a `mem_`, `~/.ftsmem` frente a `~/.engram` y `FTSMEM_*` frente a `ENGRAM_*`; no comparten datos. Esta versión no incluye TUI, nube, sincronización, integración Obsidian ni API HTTP.
+Todos los nombres están delimitados para permitir la coexistencia con otros servidores de memoria: herramientas `fts_*`, servidor `fts-memory`, datos en `~/.ftsmem` y variables `FTSMEM_*`. Esta versión no incluye TUI, nube, sincronización, integración Obsidian ni API HTTP.
 
 Pruebas: `python -m unittest discover -s tests -v`.
