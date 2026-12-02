@@ -1,100 +1,100 @@
-# ftsmem — memoria local MCP con SQLite FTS5
+# ftsmem — local MCP memory with SQLite FTS5
 
-Memoria local para agentes mediante SQLite FTS5 y un servidor MCP por stdio. Diseñado para entornos corporativos que restringen instalaciones externas: solo requiere la biblioteca estándar de Python, sin dependencias, servicios externos ni sincronización.
+Local memory for agents built on SQLite FTS5 and an MCP server over stdio. Designed for corporate environments that restrict external installations: it only requires the Python standard library, with no dependencies, external services, or synchronization.
 
-## Requisitos
+## Requirements
 
-Python 3.9+ con SQLite FTS5. Compruébelo desde la raíz del repositorio:
+Python 3.9+ with SQLite FTS5. Check it from the repository root:
 
 ```sh
-python -c "import sqlite3; c=sqlite3.connect(':memory:'); c.execute('CREATE VIRTUAL TABLE t USING fts5(x)'); print('FTS5 disponible')"
+python -c "import sqlite3; c=sqlite3.connect(':memory:'); c.execute('CREATE VIRTUAL TABLE t USING fts5(x)'); print('FTS5 available')"
 ```
 
-## Inicio rápido
+## Quick start
 
-Desde la raíz del repositorio (sin instalar paquetes):
+From the repository root (no packages to install):
 
 ```sh
-python -m ftsmem save "Decisión de arquitectura" "Usar SQLite local" --type decision --topic-key architecture/sqlite
+python -m ftsmem save "Architecture decision" "Use local SQLite" --type decision --topic-key architecture/sqlite
 python -m ftsmem search SQLite
 python -m ftsmem context
 python -m ftsmem mcp
 ```
 
-`mcp` mantiene el servidor stdio abierto hasta cerrar la entrada; su salida estándar se reserva para JSON-RPC. El comando global `--db RUTA` selecciona otra base y `--json` produce JSON legible por máquinas (antes del subcomando). `--help` muestra todas las opciones. Los errores se imprimen en stderr con código 1; los errores de uso de argparse tienen código 2.
+`mcp` keeps the stdio server open until its input is closed; its standard output is reserved for JSON-RPC. The global option `--db PATH` selects a different database and `--json` produces machine-readable JSON (both go before the subcommand). `--help` shows every option. Errors are printed to stderr with exit code 1; argparse usage errors exit with code 2.
 
-## Comandos CLI
+## CLI commands
 
-Ejemplos ejecutables desde el repositorio; los identificadores `1` presuponen una base nueva:
+Examples you can run from the repository; the `1` identifiers assume a fresh database:
 
-| Comando | Ejemplo | Función |
+| Command | Example | Purpose |
 | --- | --- | --- |
-| `mcp` | `python -m ftsmem mcp` | Servidor MCP por stdio. |
-| `save` | `python -m ftsmem save "Título" "Contenido" --type decision --scope project --project demo --topic-key decision/tema` | Guarda o actualiza una clave de tema existente. |
-| `search` | `python -m ftsmem search Contenido --project demo --type decision --scope project --limit 10 --all-projects` | Busca con FTS5; omita `--all-projects` para limitar al proyecto actual o a `--project`. |
-| `get` | `python -m ftsmem get 1` | Recupera una observación completa. |
-| `context` | `python -m ftsmem context --project demo --limit 10` | Observaciones recientes y sesiones, primero las fijadas. |
-| `timeline` | `python -m ftsmem timeline 1 --before 5 --after 5` | Historial alrededor de una observación. |
-| `delete` | `python -m ftsmem delete 1` | Borrado lógico; `--hard` elimina permanentemente. |
-| `pin` | `python -m ftsmem pin 1` | Da prioridad en el contexto. |
-| `unpin` | `python -m ftsmem unpin 1` | Quita la prioridad. |
-| `stats` | `python -m ftsmem stats` | Recuentos de observaciones, sesiones y prompts. |
-| `projects` | `python -m ftsmem projects` | Proyectos almacenados. |
-| `export` | `python -m ftsmem export backup.json` | Exporta JSON UTF-8; sin archivo escribe en stdout. |
-| `import` | `python -m ftsmem import backup.json` | Importa un respaldo JSON. |
-| `setup` | `python -m ftsmem setup claude-code` | Imprime configuración lista para copiar; `setup --list` enumera los siete harnesses. |
-| `version` | `python -m ftsmem version` | Imprime la versión (0.1.0). |
+| `mcp` | `python -m ftsmem mcp` | MCP server over stdio. |
+| `save` | `python -m ftsmem save "Title" "Content" --type decision --scope project --project demo --topic-key decision/topic` | Saves an observation, or updates an existing topic key. |
+| `search` | `python -m ftsmem search Content --project demo --type decision --scope project --limit 10 --all-projects` | Searches with FTS5; omit `--all-projects` to limit results to the current project or to `--project`. |
+| `get` | `python -m ftsmem get 1` | Retrieves a full observation. |
+| `context` | `python -m ftsmem context --project demo --limit 10` | Recent observations and sessions, pinned ones first. |
+| `timeline` | `python -m ftsmem timeline 1 --before 5 --after 5` | History around an observation. |
+| `delete` | `python -m ftsmem delete 1` | Soft delete; `--hard` removes it permanently. |
+| `pin` | `python -m ftsmem pin 1` | Gives it priority in the context. |
+| `unpin` | `python -m ftsmem unpin 1` | Removes the priority. |
+| `stats` | `python -m ftsmem stats` | Counts of observations, sessions, and prompts. |
+| `projects` | `python -m ftsmem projects` | Stored projects. |
+| `export` | `python -m ftsmem export backup.json` | Exports UTF-8 JSON; without a file it writes to stdout. |
+| `import` | `python -m ftsmem import backup.json` | Imports a JSON backup. |
+| `setup` | `python -m ftsmem setup claude-code` | Prints ready-to-copy configuration; `setup --list` lists the seven harnesses. |
+| `version` | `python -m ftsmem version` | Prints the version (0.1.0). |
 
-Ejemplo de salida estructurada: `python -m ftsmem --json search Contenido`. El proyecto predeterminado se detecta desde Git o desde el directorio actual; `FTSMEM_PROJECT` permite establecerlo explícitamente.
+Structured output example: `python -m ftsmem --json search Content`. The default project is detected from Git or from the current directory; `FTSMEM_PROJECT` lets you set it explicitly.
 
-## Herramientas MCP
+## MCP tools
 
-Todas usan el prefijo `fts_` y se anuncian mediante `tools/list`:
+All of them use the `fts_` prefix and are advertised through `tools/list`:
 
-| Herramienta | Función |
+| Tool | Purpose |
 | --- | --- |
-| `fts_save` | Guarda o actualiza un tema por clave. |
-| `fts_update` | Modifica una observación por ID. |
-| `fts_delete` | Borra lógicamente o de forma permanente. |
-| `fts_get` | Devuelve la observación completa. |
-| `fts_search` | Busca observaciones con filtros. |
-| `fts_context` | Recupera contexto reciente. |
-| `fts_timeline` | Lista observaciones alrededor de un ID. |
-| `fts_pin` | Fija una observación. |
-| `fts_unpin` | Desfija una observación. |
-| `fts_session_start` | Abre una sesión. |
-| `fts_session_end` | Cierra una sesión. |
-| `fts_session_summary` | Guarda un resumen de sesión. |
-| `fts_save_prompt` | Guarda un prompt original. |
-| `fts_search_prompts` | Busca prompts guardados. |
-| `fts_suggest_topic_key` | Sugiere una clave familia/slug. |
-| `fts_stats` | Devuelve los recuentos. |
-| `fts_list_projects` | Enumera proyectos. |
-| `fts_current_project` | Detecta el proyecto actual. |
-| `fts_export` | Exporta el almacén completo. |
+| `fts_save` | Saves or updates a topic by key. |
+| `fts_update` | Modifies an observation by ID. |
+| `fts_delete` | Deletes softly or permanently. |
+| `fts_get` | Returns the full observation. |
+| `fts_search` | Searches observations with filters. |
+| `fts_context` | Retrieves recent context. |
+| `fts_timeline` | Lists observations around an ID. |
+| `fts_pin` | Pins an observation. |
+| `fts_unpin` | Unpins an observation. |
+| `fts_session_start` | Opens a session. |
+| `fts_session_end` | Closes a session. |
+| `fts_session_summary` | Saves a session summary. |
+| `fts_save_prompt` | Saves an original prompt. |
+| `fts_search_prompts` | Searches saved prompts. |
+| `fts_suggest_topic_key` | Suggests a family/slug key. |
+| `fts_stats` | Returns the counts. |
+| `fts_list_projects` | Lists projects. |
+| `fts_current_project` | Detects the current project. |
+| `fts_export` | Exports the entire store. |
 
-## Conectar un harness
+## Connecting a harness
 
-Ejecute `python -m ftsmem setup --list` y `python -m ftsmem setup HARNESS` para obtener una configuración con la **ruta absoluta del Python actual**, `-m ftsmem mcp`, nombre `fts-memory`, `PYTHONPATH` apuntando al repositorio para una instalación sin paquetes. Mantenga las rutas de su propio equipo, no copie rutas de otro equipo. El proyecto se detecta desde el directorio de trabajo del harness (nombre de la raíz Git); puede forzarlo con `FTSMEM_PROJECT` en el entorno del servidor.
+Run `python -m ftsmem setup --list` and `python -m ftsmem setup HARNESS` to get a configuration with the **absolute path of the current Python**, `-m ftsmem mcp`, the name `fts-memory`, and `PYTHONPATH` pointing at the repository for a package-free installation. Keep the paths from your own machine; do not copy paths from another machine. The project is detected from the harness's working directory (the name of the Git root); you can force it with `FTSMEM_PROJECT` in the server's environment.
 
-- **Claude Code:** `claude mcp add --scope user -e PYTHONPATH=<repo> fts-memory -- <python> -m ftsmem mcp` (sustituya `<repo>` y `<python>` por las rutas absolutas). Copie el resultado de `python -m ftsmem setup claude-code` para obtener ambas rutas automáticamente; no cambie el directorio de trabajo del harness.
-- **OpenCode:** copie `python -m ftsmem setup opencode` al archivo `opencode.json`; el objeto `mcp` contiene la entrada local `fts-memory` y su entorno `PYTHONPATH`.
-- **Codex:** copie `python -m ftsmem setup codex` en `~/.codex/config.toml` (tablas `mcp_servers."fts-memory"` y `env`).
-- **Gemini CLI:** copie el objeto `mcpServers` de `python -m ftsmem setup gemini` en `settings.json`.
-- **VS Code/Copilot:** copie el objeto `servers` de `python -m ftsmem setup vscode` en `.vscode/mcp.json`.
-- **Cursor:** copie el objeto `mcpServers` de `python -m ftsmem setup cursor` en `.cursor/mcp.json`.
-- **Pi:** `python -m ftsmem setup pi` imprime una definición genérica de estilo `mcpServers` para una extensión adaptadora MCP de Pi; incorpórela según las instrucciones de esa extensión (no al archivo de configuración del agente base).
+- **Claude Code:** `claude mcp add --scope user -e PYTHONPATH=<repo> fts-memory -- <python> -m ftsmem mcp` (replace `<repo>` and `<python>` with the absolute paths). Copy the output of `python -m ftsmem setup claude-code` to get both paths automatically; do not change the harness's working directory.
+- **OpenCode:** copy `python -m ftsmem setup opencode` into the `opencode.json` file; the `mcp` object contains the local `fts-memory` entry and its `PYTHONPATH` environment.
+- **Codex:** copy `python -m ftsmem setup codex` into `~/.codex/config.toml` (tables `mcp_servers."fts-memory"` and `env`).
+- **Gemini CLI:** copy the `mcpServers` object from `python -m ftsmem setup gemini` into `settings.json`.
+- **VS Code/Copilot:** copy the `servers` object from `python -m ftsmem setup vscode` into `.vscode/mcp.json`.
+- **Cursor:** copy the `mcpServers` object from `python -m ftsmem setup cursor` into `.cursor/mcp.json`.
+- **Pi:** `python -m ftsmem setup pi` prints a generic `mcpServers`-style definition for a Pi MCP adapter extension; add it following that extension's instructions (not to the base agent's configuration file).
 
-## Protocolo recomendado para instrucciones del agente
+## Recommended protocol for agent instructions
 
-Pegue lo siguiente en `AGENTS.md` o `CLAUDE.md`:
+Paste the following into `AGENTS.md` or `CLAUDE.md`:
 
-> Antes de guardar memoria, consulte `fts_search` y `fts_get` para evitar duplicados. Guarde decisiones, soluciones y descubrimientos duraderos con `fts_save`, usando `topic_key` estable para actualizar el mismo tema. Consulte `fts_context` al comenzar y use `fts_session_summary` al cerrar una sesión iniciada con `fts_session_start`. No guarde contraseñas, secretos ni datos personales.
+> Before saving memory, check `fts_search` and `fts_get` to avoid duplicates. Save lasting decisions, solutions, and discoveries with `fts_save`, using a stable `topic_key` to update the same topic. Check `fts_context` when you start, and use `fts_session_summary` when closing a session started with `fts_session_start`. Do not save passwords, secrets, or personal data.
 
-## Datos y límites
+## Data and limits
 
-La base predeterminada está en `~/.ftsmem/ftsmem.db`; `FTSMEM_DATA_DIR` cambia el directorio, `--db` la ruta de la base. Para respaldo portable: `python -m ftsmem export backup.json`; para restaurar: `python -m ftsmem import backup.json`. Cierre los procesos que escriben antes de copiar el archivo SQLite directamente (SQLite puede usar archivos WAL).
+The default database lives at `~/.ftsmem/ftsmem.db`; `FTSMEM_DATA_DIR` changes the directory and `--db` the database path. For a portable backup: `python -m ftsmem export backup.json`; to restore: `python -m ftsmem import backup.json`. Close any writing processes before copying the SQLite file directly (SQLite may use WAL files).
 
-Todos los nombres están delimitados para permitir la coexistencia con otros servidores de memoria: herramientas `fts_*`, servidor `fts-memory`, datos en `~/.ftsmem` y variables `FTSMEM_*`. Esta versión no incluye TUI, nube, sincronización, integración Obsidian ni API HTTP.
+All names are namespaced so it can coexist with other memory servers: `fts_*` tools, the `fts-memory` server, data in `~/.ftsmem`, and `FTSMEM_*` variables. This version does not include a TUI, cloud, synchronization, Obsidian integration, or an HTTP API.
 
-Pruebas: `python -m unittest discover -s tests -v`.
+Tests: `python -m unittest discover -s tests -v`.
