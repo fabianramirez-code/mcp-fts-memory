@@ -22,11 +22,12 @@ No TUI, no cloud, no sync: one local stdio MCP server + CLI that harnesses (Clau
 
 ## Tasks
 
-- T1 — S2,S3,S4: `ftsmem/store.py` storage layer (schema, FTS5, all S3 operations) + `tests/test_store.py`. Route: gentle-ai-worker. Commit: pending
-- T2 — S3,S4,S5: `ftsmem/mcp_server.py` stdio MCP server exposing `fts_*` tools over the store + `tests/test_mcp.py` (subprocess end-to-end over stdio). Route: gentle-ai-worker. Commit: pending
-- T3 — S2,S4,S6: `ftsmem/cli.py` + `ftsmem/__main__.py` CLI (`mcp`, `save`, `search`, `get`, `context`, `timeline`, `delete`, `stats`, `projects`, `export`, `import`, `setup <harness>` printing config snippet, `version`) + `tests/test_cli.py` + `README.md`. Route: gentle-ai-worker. Commit: pending
+- T1 — S2,S3,S4: `ftsmem/store.py` storage layer (schema, FTS5, all S3 operations) + `tests/test_store.py`. Route: gentle-ai-worker. Commit: 955c63f
+- T2 — S3,S4,S5: `ftsmem/mcp_server.py` stdio MCP server exposing `fts_*` tools over the store + `tests/test_mcp.py` (subprocess end-to-end over stdio). Route: gentle-ai-worker. Commit: eac9287
+- T3 — S2,S4,S6: `ftsmem/cli.py` + `ftsmem/__main__.py` CLI (`mcp`, `save`, `search`, `get`, `context`, `timeline`, `delete`, `stats`, `projects`, `export`, `import`, `setup <harness>` printing config snippet, `version`) + `tests/test_cli.py` + `README.md`. Route: gentle-ai-worker. Commit: 60fec56
 
 ## Log
 
 - L1 — User (original request, verbatim): "En esta carpeta hay que hacer una version Lite de este proyecto: "E:\Gentleman\engram\" es decir usando las mismas tecnologias pero sin interfaz TUI, solo un MCP local capaz de conectarse a los Harness. Para que usen esta version de engram, pero en local. Hay empresas que no dejan instalar nada externo por eso es que este proyecto debe de usar las tecnologias de engram, pero a lo mejor un python que levante en local y mientras este ejecutando se pueda guardar recuperar y demas cosas que hace engram, en el readme deja las instrucciones y los comandos de uso, obvio usa comandos que no colisionen con engram."
 - L2 — Parent: verified Python 3.12.6 sqlite3 ships FTS5 (SQLite 3.45.3). Chose stdlib-only Python to satisfy "no external installs".
+- L3 — Parent: spot check found harness snippets pinned cwd to the checkout (project detection would always be "mcp-fts-memory"); fixed to PYTHONPATH-only, verified server launched from another workspace detects that project.
